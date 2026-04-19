@@ -87,3 +87,19 @@ app/
   ```
 
 - Keep links fresh by re-analyzing before download; many platforms issue short-lived URLs.
+
+## YouTube cloud bot-check fix
+
+If YouTube returns `Sign in to confirm you're not a bot` on cloud deployment, configure yt-dlp cookies.
+
+1. Export a Netscape `cookies.txt` file from a signed-in browser session.
+2. Store the file in your deployment filesystem path (example: `/etc/secrets/youtube_cookies.txt`).
+3. Set:
+
+   ```env
+   YTDLP_COOKIES_PATH=/etc/secrets/youtube_cookies.txt
+   ```
+
+4. Redeploy and retry analyze.
+
+For Render, use Secret Files for the cookies file and point `YTDLP_COOKIES_PATH` to that mounted path.

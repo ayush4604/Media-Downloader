@@ -20,6 +20,7 @@ class Settings:
     debug: bool
     database_url: str
     request_timeout_seconds: float
+    ytdlp_cookies_path: str | None
     allowed_origins: tuple[str, ...]
     base_dir: Path
     static_dir: Path
@@ -46,6 +47,7 @@ def load_settings() -> Settings:
             "postgresql+psycopg://postgres:postgres@localhost:5432/linkharbor",
         ),
         request_timeout_seconds=float(os.getenv("REQUEST_TIMEOUT_SECONDS", "12")),
+        ytdlp_cookies_path=os.getenv("YTDLP_COOKIES_PATH"),
         allowed_origins=allowed_origins,
         base_dir=BASE_DIR,
         static_dir=BASE_DIR / "app" / "static",

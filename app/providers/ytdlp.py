@@ -3,8 +3,10 @@ from __future__ import annotations
 import asyncio
 import importlib.util
 import mimetypes
+from pathlib import Path
 from urllib.parse import urlparse
 
+from app.core.config import settings
 from app.providers.base import BaseProvider, ProviderFormat, ProviderResult, ProviderUnavailableError, UnsupportedMediaError
 
 SUPPORTED_HOST_HINTS = (
@@ -87,7 +89,13 @@ class YtDlpProvider(BaseProvider):
             "noplaylist": True,
             "no_warnings": True,
             "extract_flat": False,
+            "socket_timeout": settings.request_timeout_seconds,
         }
+        cookies_path = settings.ytdlp_cookies_path
+        if cookies_path:
+            cookie_file = Path(cookies_path)
+            if cookie_file.exists() and cookie_file.is_file():
+                options["cookiefile"] = str(cookie_file)
 
         def extract_info() -> dict:
             with yt_dlp.YoutubeDL(options) as downloader:
@@ -96,6 +104,11 @@ class YtDlpProvider(BaseProvider):
         try:
             raw_info = await asyncio.to_thread(extract_info)
         except Exception as exc:
+            message = str(exc)
+            if "Sign in to confirm you’re not a bot" in message or "Sign in to confirm you're not a bot" in message:
+                raise UnsupportedMediaError(
+                    "YouTube blocked this cloud request. Set YTDLP_COOKIES_PATH to a valid cookies.txt file in deployment and retry."
+                ) from exc
             raise UnsupportedMediaError(f"Unable to extract media from this link: {exc}") from exc
 
         info = _unwrap_playlist(raw_info)
