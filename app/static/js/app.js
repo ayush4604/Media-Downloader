@@ -60,6 +60,15 @@ function clearFlash() {
   flash.className = "flash";
 }
 
+function isHttpUrl(value) {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 function renderResult(job) {
   const previewMedia = job.thumbnail_url
     ? `<img src="${escapeHtml(job.thumbnail_url)}" alt="${escapeHtml(job.title)} preview" />`
@@ -174,6 +183,10 @@ async function handleSubmit(event) {
     setFlash("Paste a valid media link first.", "error");
     return;
   }
+  if (!isHttpUrl(url)) {
+    setFlash("Enter a full link starting with http:// or https://", "error");
+    return;
+  }
 
   analyzeButton.disabled = true;
   analyzeButton.textContent = "Analyzing...";
@@ -188,9 +201,27 @@ async function handleSubmit(event) {
       body: JSON.stringify({ url }),
     });
 
-    const payload = await response.json();
+    const raw = await response.text();
+    let payload = null;
+    try {
+      payload = raw ? JSON.parse(raw) : null;
+    } catch {
+      payload = null;
+    }
+
     if (!response.ok) {
-      throw new Error(payload.detail || "That link could not be analyzed.");
+      if (payload && typeof payload === "object" && payload.detail) {
+        const detail =
+          typeof payload.detail === "string"
+            ? payload.detail
+            : JSON.stringify(payload.detail);
+        throw new Error(detail);
+      }
+      throw new Error(raw?.trim() || `Request failed (${response.status}).`);
+    }
+
+    if (!payload || typeof payload !== "object") {
+      throw new Error("Server returned an invalid response.");
     }
 
     renderResult(payload);
