@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ app_name }}</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+  <body>
+    <div class="backdrop backdrop-a"></div>
+    <div class="backdrop backdrop-b"></div>
+
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark">LH</div>
+        <div>
+          <p class="eyebrow">FastAPI + PostgreSQL media desk</p>
+          <h1>{{ app_name }}</h1>
+        </div>
+      </div>
+      <p class="header-copy">
+        Turn shared links into downloadable video, audio, photos, story clips, and direct files with a clean preview before saving.
+      </p>
+    </header>
+
+    <main class="page-shell">
+      <section class="panel hero">
+        <div class="hero-copy">
+          <p class="kicker">Link-first downloader</p>
+          <h2>Paste the link. Preview the media. Download the format you want.</h2>
+          <p class="lead">
+            Built to keep the workflow simple: analyze the URL, inspect the available formats, and save the exact version you need.
+          </p>
+          <div class="capsules">
+            <span>Video</span>
+            <span>Photos</span>
+            <span>Audio</span>
+            <span>Stories</span>
+            <span>Status Clips</span>
+            <span>Direct Files</span>
+          </div>
+        </div>
+
+        <form id="analyze-form" class="hero-form">
+          <label for="url-input">Media link</label>
+          <div class="input-row">
+            <input
+              id="url-input"
+              name="url"
+              type="url"
+              placeholder="https://example.com/video.mp4"
+              autocomplete="off"
+              required
+            />
+            <button id="analyze-button" type="submit">Fetch Media</button>
+          </div>
+          <p class="helper">
+            Best with direct media links today, plus richer source adapters through the provider layer.
+          </p>
+        </form>
+      </section>
+
+      <section id="flash" class="flash" hidden></section>
+
+      <section id="result" class="panel result" hidden>
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Analysis result</p>
+            <h3>Preview and formats</h3>
+          </div>
+        </div>
+        <div id="result-content"></div>
+      </section>
+
+      <section class="panel history">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Recent jobs</p>
+            <h3>Latest analyzed links</h3>
+          </div>
+          <p class="section-note">Stored in PostgreSQL so the interface always has fresh context.</p>
+        </div>
+        <div id="history-grid" class="history-grid"></div>
+      </section>
+    </main>
+
+    <script>
+      window.APP_CONFIG = { apiBase: "{{ api_base }}" };
+    </script>
+    <script src="/static/js/app.js?v=4" defer></script>
+  </body>
+</html>
